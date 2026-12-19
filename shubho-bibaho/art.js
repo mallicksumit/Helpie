@@ -460,8 +460,8 @@ const ART = {
     petals(lt, 22, 77);
     // titles
     titleIn(S.titleBn, 540, 470, { font: 'Galada', size: 220, color: '#c8102e', stroke: '#fff8ee', sw: 16, glow: 'rgba(224,176,73,.9)', blur: 24, max: 860 }, lt, .4);
-    textIn(S.titleEn, 540, 640, { font: 'Great Vibes', size: 84, color: '#8a0f1d', stroke: 'rgba(255,255,255,.8)', sw: 8, max: 800 }, lt, 1.4);
-    textIn(`${S.groom}  &  ${S.bride}`, 540, 750, { font: 'Great Vibes', size: 104, color: '#b8862b', stroke: '#fff8ee', sw: 10, max: 860 }, lt, 4.4);
+    textIn(S.titleEn, 540, 650, { font: "'Playfair Display'", style: 'italic', weight: 600, size: 62, color: '#7a0c1c', stroke: 'rgba(255,250,241,.95)', sw: 10, max: 800 }, lt, 1.4);
+    textIn(`${S.groom}  &  ${S.bride}`, 540, 760, { font: "'Playfair Display'", style: 'italic', weight: 700, size: 88, color: '#8a0f1d', stroke: 'rgba(255,250,241,.95)', sw: 12, max: 860 }, lt, 4.4);
   },
 
   scroll(lt, d, S, sc) {
@@ -482,14 +482,14 @@ const ART = {
     alpha(.25, () => { X.strokeStyle = '#b8862b'; X.lineWidth = 3; X.strokeRect(x0 + 24, top + 50, x1 - x0 - 48, Math.max(0, bot - top - 80)); });
     // text, revealed by the rod as it passes
     const lines = [];
-    const add = (str, o, gap) => wrap(str, o, 560).forEach((l, i) => lines.push({ l, o, gap: i ? o.size * .25 : gap }));
-    add(S.shloka, { font: 'Tiro Devanagari Sanskrit', size: 40, color: '#8a1a1a' }, 0);
-    add(S.invite, { font: 'Poppins', weight: 600, style: 'italic', size: 36, color: '#b0102a' }, 40);
-    add(S.groomFull || S.groom, { font: 'Poppins', weight: 700, size: 62, color: '#8a0f1d' }, 46);
-    if (S.groomOf) add(S.groomOf, { font: 'Poppins', style: 'italic', size: 32, color: '#a0303a' }, 10);
-    add(S.joiner, { font: 'Great Vibes', size: 72, color: '#b0102a' }, 34);
-    add(S.brideFull || S.bride, { font: 'Poppins', weight: 700, size: 62, color: '#8a0f1d' }, 30);
-    if (S.brideOf) add(S.brideOf, { font: 'Poppins', style: 'italic', size: 32, color: '#a0303a' }, 10);
+    const add = (str, o, gap) => wrap(str, o, 560).forEach((l, i) => lines.push({ l, o, gap: i ? o.size * .3 : gap }));
+    add(S.shloka, { font: 'Tiro Devanagari Sanskrit', size: 42, color: '#6e1414' }, 0);
+    add(S.invite, { font: 'Poppins', weight: 600, size: 38, color: '#8a0f1d' }, 48);
+    add(S.groomFull || S.groom, { font: "'Playfair Display'", weight: 700, size: 76, color: '#5e0a16' }, 52);
+    if (S.groomOf) add(S.groomOf, { font: 'Poppins', weight: 500, size: 32, color: '#4a2a2e' }, 14);
+    add(S.joiner, { font: "'Playfair Display'", style: 'italic', weight: 600, size: 54, color: '#9a1024' }, 40);
+    add(S.brideFull || S.bride, { font: "'Playfair Display'", weight: 700, size: 76, color: '#5e0a16' }, 40);
+    if (S.brideOf) add(S.brideOf, { font: 'Poppins', weight: 500, size: 32, color: '#4a2a2e' }, 14);
     let hTot = 0; lines.forEach(L => hTot += L.gap + L.o.size * 1.25);
     let y = top + 60 + Math.max(40, (1440 - top - 60 - hTot) / 2);
     lines.forEach((L, i) => {
@@ -529,20 +529,17 @@ const ART = {
     // red floor with alpona
     rect(0, 1500, W, H, lg(0, 1500, 0, H, ['#a8382a', '#7a2218']));
     alpha(.95, () => { for (let r = 0; r < 3; r++) { X.beginPath(); X.ellipse(540, 1760, 360 + r * 60, 110 + r * 22, 0, 0, TAU); X.setLineDash([6, 14]); X.strokeStyle = '#fff'; X.lineWidth = 6; X.stroke(); } X.setLineDash([]); });
-    // seated couple
-    const wave = lt > 1.2 && lt < 3.6 ? Math.sin(lt * 9) * 16 : 0;
-    const grHands = lt > 1.2 && lt < 3.6 ? [[-80, -150], [130 + wave, -470]] : [[-70, -140], [70, -140]];
-    person(couplePos({ kind: 'groom', x: 380, y: 1640, s: 1.18, t: lt, seated: true, wear: '#f3e3b5', trim: '#c9962b', hands: grHands, seed: 4, look: .2 }));
-    const brHands = lt > 4.2 ? [[-8, -235], [8, -235]] : [[-70, -140], [70, -140]];
-    person(couplePos({ kind: 'bride', x: 700, y: 1640, s: 1.18, t: lt, seated: true, wear: '#fbf7ee', trim: '#c8102e', blouse: '#c8102e', hands: brHands, seed: 7, look: -.2, mouth: lt > 2 ? 'open' : '' }));
+    // the bride alone at her Aiburobhat
+    const brHands = lt > 4.2 ? [[-8, -235], [8, -235]] : lt > 1.4 ? [[-70, -140], [lerp(70, 120, (Math.sin(lt * 2.4) + 1) / 2), lerp(-140, -100, (Math.sin(lt * 2.4) + 1) / 2)]] : [[-70, -140], [70, -140]];
+    person(couplePos({ kind: 'bride', x: 540, y: 1650, s: 1.32, t: lt, seated: true, wear: '#fbf7ee', trim: '#c8102e', blouse: '#c8102e', hands: brHands, seed: 7, mouth: lt > 2 ? 'open' : '' }));
     // banana-leaf thalis
-    for (const cx of [380, 700]) {
-      X.save(); X.translate(cx, 1790); X.rotate(-.08);
+    for (const cx of [540]) {
+      X.save(); X.translate(cx, 1800); X.scale(1.25, 1.25); X.rotate(-.08);
       X.beginPath(); X.ellipse(0, 0, 200, 64, 0, 0, TAU); X.fillStyle = '#3f9a3a'; X.fill(); line(-190, 0, 190, 0, '#2f7a2e', 4);
       X.restore();
-      ell(cx - 40, 1782, 70, 34, '#fffdf5'); ell(cx - 50, 1770, 40, 18, '#ffffff');
-      for (const [bx, c] of [[cx + 70, '#f2b705'], [cx + 130, '#e86a2a'], [cx + 40, '#f6eedd']]) { ell(bx, 1800, 30, 14, '#c9962b'); ell(bx, 1794, 24, 9, c); }
-      for (let k = 0; k < 3; k++) { const sx = cx - 50 + k * 22, a = .35 * (1 - ((lt * .6 + k * .3) % 1)); alpha(a, () => { X.beginPath(); for (let j = 0; j < 30; j++) { const yy = 1740 - j * 6 - ((lt * 40) % 40); X.lineTo(sx + Math.sin(j * .4 + lt * 3 + k) * 8, yy); } X.strokeStyle = '#fff'; X.lineWidth = 4; X.stroke(); }); }
+      ell(cx - 60, 1786, 84, 38, '#fffdf5'); ell(cx - 70, 1772, 48, 20, '#ffffff');
+      for (const [bx, c] of [[cx + 80, '#f2b705'], [cx + 160, '#e86a2a'], [cx - 190, '#f6eedd'], [cx + 30, '#7a9a3a']]) { ell(bx, 1800, 30, 14, '#c9962b'); ell(bx, 1794, 24, 9, c); }
+      for (let k = 0; k < 3; k++) { const sx = cx - 80 + k * 26, a = .35 * (1 - ((lt * .6 + k * .3) % 1)); alpha(a, () => { X.beginPath(); for (let j = 0; j < 30; j++) { const yy = 1740 - j * 6 - ((lt * 40) % 40); X.lineTo(sx + Math.sin(j * .4 + lt * 3 + k) * 8, yy); } X.strokeStyle = '#fff'; X.lineWidth = 4; X.stroke(); }); }
     }
     diya(250, 1880, 1.2, lt, 1); diya(830, 1880, 1.2, lt, 2);
   },
@@ -645,8 +642,7 @@ const ART = {
     alpha(.6, () => { for (let k = 0; k < 4; k++) { X.beginPath(); X.ellipse(540 + Math.sin(lt * 1.5 + k) * 40, 1385, 60 + k * 30, 10, 0, 0, TAU); X.strokeStyle = '#fff'; X.lineWidth = 3; X.stroke(); } });
     palm(220, 1300, .95, lt, 0); palm(900, 1320, 1.05, lt, 2);
     // sign board
-    rect(260, 1250, 10, 120, '#8a5a34');
-    rrect(160, 1190, 210, 76, 12, '#fbf3e2'); text(S.venueShort || 'Welcome', 265, 1228, { font: 'Great Vibes', size: 44, color: '#2f6e2e', max: 190 });
+    // (venue is shown in the text panel)
     // couple with luggage, waving
     const wv = Math.sin(lt * 8) * 18;
     person(couplePos({ kind: 'groom', x: 400, y: 1760, t: lt, wear: '#2f8a8a', trim: '#e0b049', pants: true, pantsColor: '#f6f1e4', hands: [[-130 - wv, -620], [84, -230]], seed: 3, mouth: 'open' }));
@@ -688,34 +684,50 @@ const ART = {
 function heart(x, y, s) { X.save(); X.translate(x, y); X.scale(s / 20, s / 20); X.beginPath(); X.moveTo(0, 6); X.bezierCurveTo(-26, -14, -12, -30, 0, -14); X.bezierCurveTo(12, -30, 26, -14, 0, 6); X.fillStyle = '#e8577a'; X.fill(); X.restore(); }
 
 // ---------- text blocks ----------
-const DATE_O = { font: 'Poppins', weight: 700, style: 'italic', size: 58, color: '#1d2a3a', max: 720 };
-const TIME_O = { font: 'Poppins', style: 'italic', size: 44, color: '#26364a', max: 720 };
-const LAB_O = { font: 'Poppins', weight: 700, style: 'italic', size: 40, color: '#c8102e', max: 720 };
-const VEN_O = { font: 'Poppins', style: 'italic', size: 42, color: '#26364a' };
-function titleO(c) { return { font: 'Great Vibes', size: 128, color: c || '#c8102e', stroke: 'rgba(255,255,255,.85)', sw: 10, glow: 'rgba(255,255,255,.8)', blur: 14, max: 700 }; }
-
+const INK = '#1c1416', INK2 = '#3b2b2e';
+const DATE_O = { font: 'Poppins', weight: 700, size: 60, color: INK, max: 640 };
+const TIME_O = { font: 'Poppins', weight: 500, size: 46, color: INK2, max: 640 };
+const LAB_O = { font: 'Poppins', weight: 600, size: 36, color: '#9a1024', max: 640 };
+const VEN_O = { font: 'Poppins', weight: 600, size: 44, color: INK };
+function titleO(c, size = 104) { return { font: "'Playfair Display'", style: 'italic', weight: 700, size, color: c || '#8a0f1d', max: 500 }; }
+// frosted ivory panel filling the top of the arch, so text never sits on busy sky
+function veil(lt, bottom = 790) {
+  const a = ease(lt / .5); if (a <= 0) return;
+  const p = new Path2D(); archPath(p); p.closePath();
+  X.save(); X.clip(p); X.globalAlpha *= a;
+  rect(0, 0, W, bottom + 90, lg(0, 150, 0, bottom + 90, ['rgba(255,250,241,.9)', 'rgba(255,250,241,.88)', 'rgba(255,250,241,.82)', 'rgba(255,250,241,0)']));
+  X.restore();
+}
+function divider(y, lt, d, c = '#b8862b') {
+  const a = rev(lt, d); if (a <= 0) return;
+  alpha(a, () => { line(540 - 150 * a, y, 540 - 22, y, c, 3); line(540 + 22, y, 540 + 150 * a, y, c, 3); X.save(); X.translate(540, y); X.rotate(PI / 4); rect(-9, -9, 18, 18, c); X.restore(); });
+}
 function eventText(sc, S, lt) {
-  titleIn(sc.title, 540, 330, titleO(sc.color), lt, .3);
-  textIn(sc.date, 540, 452, DATE_O, lt, .8);
-  textIn(sc.time, 540, 530, TIME_O, lt, 1.05);
-  textIn(S.venueLabel, 540, 610, LAB_O, lt, 1.3);
-  wrap(sc.venue || S.venue, VEN_O, 680).slice(0, 2).forEach((l, i) => textIn(l, 540, 668 + i * 54, { ...VEN_O, max: 700 }, lt, 1.55 + i * .15));
+  veil(lt);
+  titleIn(sc.title, 540, 300, titleO(sc.color), lt, .3);
+  divider(372, lt, .6);
+  textIn(sc.date, 540, 448, DATE_O, lt, .8);
+  textIn(sc.time, 540, 522, TIME_O, lt, 1.05);
+  textIn(S.venueLabel, 540, 604, LAB_O, lt, 1.3);
+  wrap(sc.venue || S.venue, VEN_O, 640).slice(0, 2).forEach((l, i) => textIn(l, 540, 662 + i * 56, { ...VEN_O, max: 660 }, lt, 1.55 + i * .15));
 }
 function stayText(sc, S, lt) {
-  titleIn(sc.title, 540, 300, titleO(sc.color), lt, .3);
-  textIn(sc.inLabel, 540, 408, LAB_O, lt, .8);
-  textIn(`${sc.inDate}  ·  ${sc.inTime}`, 540, 464, { ...DATE_O, size: 48 }, lt, .95);
+  veil(lt);
+  titleIn(sc.title, 540, 292, titleO(sc.color), lt, .3);
+  divider(360, lt, .6);
+  textIn(sc.inLabel, 540, 418, LAB_O, lt, .8);
+  textIn(`${sc.inDate}  ·  ${sc.inTime}`, 540, 470, { ...DATE_O, size: 46, max: 680 }, lt, .95);
   textIn(sc.outLabel, 540, 548, LAB_O, lt, 1.2);
-  textIn(`${sc.outDate}  ·  ${sc.outTime}`, 540, 604, { ...DATE_O, size: 48 }, lt, 1.35);
-  wrap(sc.venue || S.venue, VEN_O, 680).slice(0, 2).forEach((l, i) => textIn(l, 540, 690 + i * 50, { ...VEN_O, max: 700 }, lt, 1.6 + i * .15));
+  textIn(`${sc.outDate}  ·  ${sc.outTime}`, 540, 600, { ...DATE_O, size: 46, max: 680 }, lt, 1.35);
+  wrap(sc.venue || S.venue, VEN_O, 640).slice(0, 2).forEach((l, i) => textIn(l, 540, 690 + i * 54, { ...VEN_O, size: 40, max: 660 }, lt, 1.6 + i * .15));
 }
 function regardsText(sc, S, lt) {
-  titleIn(sc.title, 540, 300, titleO(sc.color), lt, .3);
-  const a = rev(lt, .8);
-  if (a > 0) alpha(a, () => { line(540 - 220 * a, 392, 540 + 220 * a, 392, '#c9962b', 4); X.save(); X.translate(540, 392); X.rotate(PI / 4); rect(-10, -10, 20, 20, '#e0b049'); X.restore(); });
-  const o = { font: 'Poppins', style: 'italic', size: 38, color: '#1d2a3a' };
-  wrap(sc.text, o, 680).slice(0, 5).forEach((l, i) => textIn(l, 540, 460 + i * 54, { ...o, max: 720 }, lt, 1.1 + i * .15));
-  textIn(sc.sign, 540, 800, { font: 'Great Vibes', size: 96, color: '#fff', stroke: 'rgba(138,15,29,.55)', sw: 8, glow: 'rgba(255,200,150,.9)', max: 800 }, lt, 2.4);
+  veil(lt, 870);
+  titleIn(sc.title, 540, 292, titleO(sc.color), lt, .3);
+  divider(362, lt, .8);
+  const o = { font: 'Poppins', weight: 500, size: 38, color: INK2 };
+  wrap(sc.text, o, 640).slice(0, 5).forEach((l, i) => textIn(l, 540, 432 + i * 58, { ...o, max: 680 }, lt, 1.1 + i * .15));
+  textIn(sc.sign, 540, 800, { font: "'Playfair Display'", style: 'italic', weight: 700, size: 58, color: '#8a0f1d', max: 700 }, lt, 2.4);
 }
 
 function drawScene(sc, lt, S) {

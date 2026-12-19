@@ -24,7 +24,7 @@ const GLOBAL = [
   ['groom', 'Groom (short name)'], ['bride', 'Bride (short name)'],
   ['groomFull', 'Groom on the scroll'], ['brideFull', 'Bride on the scroll'],
   ['groomOf', 'Groom’s parents line', 'ta', 'Son of Mr. … & Mrs. …'], ['brideOf', 'Bride’s parents line', 'ta', 'Daughter of Mr. … & Mrs. …'],
-  ['venue', 'Venue (used by every event)'], ['venueShort', 'Sign board on the resort'], ['venueLabel', 'Venue label'],
+  ['venue', 'Venue (used by every event)'], ['venueLabel', 'Venue label'],
   ['titleBn', 'Opening title (Bengali)'], ['titleEn', 'Opening title (English)'],
   ['shloka', 'Blessing on the scroll', 'ta'], ['invite', 'Invitation line', 'ta'], ['joiner', 'Word between the names']
 ];
@@ -300,7 +300,7 @@ function start(d) {
   if (d && Array.isArray(d.scenes)) S = d;
   sizeCanvas(); all();
   document.fonts.ready.then(draw);
-  ['40px Galada', '40px "Great Vibes"', '40px Poppins', '700 italic 40px Poppins', 'italic 40px Poppins', '600 italic 40px Poppins', '700 40px Poppins', '40px "Tiro Devanagari Sanskrit"'].forEach(f => document.fonts.load(f, 'অআ अ Aa').then(draw).catch(() => { }));
+  ['40px Galada', '40px "Great Vibes"', '40px Poppins', '700 italic 40px Poppins', 'italic 40px Poppins', '600 italic 40px Poppins', '700 40px Poppins', '40px "Tiro Devanagari Sanskrit"', 'italic 700 40px "Playfair Display"', 'italic 600 40px "Playfair Display"', '700 40px "Playfair Display"', '500 40px Poppins'].forEach(f => document.fonts.load(f, 'অআ अ Aa').then(draw).catch(() => { }));
   new ResizeObserver(() => { sizeCanvas(); draw(); }).observe(cv);
   requestAnimationFrame(loop);
 }
