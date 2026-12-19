@@ -1,10 +1,10 @@
 {
 'use strict';
 const $ = id => document.getElementById(id);
-const FPS = 30, KEY = 'sb-invite-v2';
+const FPS = 30, KEY = 'sb-invite-v3';
 const DEF = {
   groom: 'Sumit', bride: 'Pallabi', groomFull: 'Sumit', brideFull: 'Pallabi', groomOf: '', brideOf: '',
-  venue: 'Green Valley Resort, Kolkata', venueShort: 'Green Valley', venueLabel: 'Venue :-',
+  venue: 'Green Valley Resort, Kolkata', venueLabel: 'Venue', rsvpLabel: 'For RSVP & venue details', rsvp: '98990 11963  ·  98990 20790',
   titleBn: 'শুভ বিবাহ', titleEn: 'Shubho Bibaho',
   shloka: 'वक्रतुण्ड महाकाय सूर्यकोटि समप्रभः।\nनिर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥',
   invite: 'We cordially invite you\nfor the wedding of', joiner: 'with',
@@ -24,7 +24,7 @@ const GLOBAL = [
   ['groom', 'Groom (short name)'], ['bride', 'Bride (short name)'],
   ['groomFull', 'Groom on the scroll'], ['brideFull', 'Bride on the scroll'],
   ['groomOf', 'Groom’s parents line', 'ta', 'Son of Mr. … & Mrs. …'], ['brideOf', 'Bride’s parents line', 'ta', 'Daughter of Mr. … & Mrs. …'],
-  ['venue', 'Venue (used by every event)'], ['venueLabel', 'Venue label'],
+  ['venue', 'Venue (used by every event)'], ['venueLabel', 'Venue label'], ['rsvpLabel', 'RSVP heading'], ['rsvp', 'RSVP phone numbers'],
   ['titleBn', 'Opening title (Bengali)'], ['titleEn', 'Opening title (English)'],
   ['shloka', 'Blessing on the scroll', 'ta'], ['invite', 'Invitation line', 'ta'], ['joiner', 'Word between the names']
 ];

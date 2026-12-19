@@ -55,6 +55,7 @@ function wrap(str, o, max) {
   return out.filter((l, i, a) => l || a.length === 1);
 }
 const rev = (lt, d, dur = .7) => ease((lt - d) / dur);
+function fitIn(str, y, o, lt, d) { textIn(str, 540, y, { ...o, max: Math.min(o.max || 9e9, fitW(y, o.size)) }, lt, d); }
 function textIn(str, x, y, o, lt, d) { const a = rev(lt, d); if (a <= 0) return; text(str, x, y + (1 - a) * 26, { ...o, a: (o.a ?? 1) * a }); }
 function titleIn(str, x, y, o, lt, d) {
   const a = rev(lt, d, .9); if (a <= 0) return;
@@ -161,8 +162,17 @@ function clouds(t, seed, n, y0, y1, a = .85, c = '#fff') {
 }
 
 // ---------- arch frame (Mughal cusped arch, ivory with gold) ----------
+const A = { x0: 110, ys: 700, yt: 130 };
+// half-width of the arch opening at height y, used to keep every line inside it
+function archHalf(y) { if (y >= A.ys) return 540 - A.x0; const th = Math.asin(clamp((A.ys - y) / (A.ys - A.yt))); return (540 - A.x0) * Math.cos(th); }
+function fitW(y, size) {
+  const top = y - size * .45, bot = y + size * .45;
+  let h = Math.min(archHalf(top), archHalf(bot)) - 44;
+  if (bot > 590 && top < 800) h = Math.min(h, 540 - 205); // clear the flower bunches at the springline
+  return Math.max(240, 2 * h);
+}
 function archPath(p, inset = 0) {
-  const x0 = 150 - inset, x1 = 930 + inset, ys = 760, yt = 160 - inset, cx = 540, n = 8;
+  const x0 = A.x0 - inset, x1 = W - A.x0 + inset, ys = A.ys, yt = A.yt - inset, cx = 540, n = 8;
   const L = [];
   for (let i = 0; i <= n; i++) { const th = i / n * PI / 2; L.push([x0 + (cx - x0) * (1 - Math.cos(th)), ys - (ys - yt) * Math.sin(th)]); }
   const Rr = L.slice().reverse().map(([x, y]) => [2 * cx - x, y]);
@@ -189,10 +199,10 @@ function arch(t, opts = {}) {
     }
   }
   // fluted columns
-  for (const cx of [72, 1008]) {
-    rect(cx - 46, 760, 92, H - 760, lg(cx - 46, 0, cx + 46, 0, ['#e2cda5', '#fff8ea', '#e2cda5']));
-    for (let k = -2; k <= 2; k++) line(cx + k * 16, 800, cx + k * 16, H, 'rgba(176,128,42,.35)', 3);
-    rect(cx - 60, 740, 120, 30, lg(0, 740, 0, 770, ['#f3d27a', '#b8862b']));
+  for (const cx of [52, 1028]) {
+    rect(cx - 40, 700, 80, H - 700, lg(cx - 40, 0, cx + 40, 0, ['#e2cda5', '#fff8ea', '#e2cda5']));
+    for (let k = -1; k <= 1; k++) line(cx + k * 18, 740, cx + k * 18, H, 'rgba(176,128,42,.35)', 3);
+    rect(cx - 52, 680, 104, 28, lg(0, 680, 0, 708, ['#f3d27a', '#b8862b']));
   }
   X.restore();
   // gold trims along the opening
@@ -202,11 +212,11 @@ function arch(t, opts = {}) {
   X.strokeStyle = lg(0, 160, 0, 900, ['#f6dc8c', '#b8862b', '#f3d27a']); X.lineWidth = 12; X.stroke(o1);
   X.strokeStyle = 'rgba(184,134,43,.8)'; X.lineWidth = 4; X.stroke(o2);
   // finial at the apex
-  circ(540, 128, 16, '#e0b049'); poly([[540, 84], [552, 118], [528, 118]], '#e0b049');
+  circ(540, 98, 15, '#e0b049'); poly([[540, 56], [551, 88], [529, 88]], '#e0b049');
   if (opts.garlands !== false) {
-    strand(150, 740, 1500, t, 0, 15); strand(930, 740, 1500, t, 1.7, 15);
-    bouquet(150, 720, .9, t, 3); bouquet(930, 720, .9, t, 4);
-    bouquet(120, 1560, 1.1, t, 5); bouquet(960, 1560, 1.1, t, 6);
+    strand(110, 690, 1500, t, 0, 14); strand(970, 690, 1500, t, 1.7, 14);
+    bouquet(108, 668, .62, t, 3); bouquet(972, 668, .62, t, 4);
+    bouquet(100, 1580, 1.05, t, 5); bouquet(980, 1580, 1.05, t, 6);
   }
 }
 function skyIn(top, bot) { rect(0, 0, W, H, lg(0, 0, 0, 1300, [top, bot])); }
@@ -225,6 +235,7 @@ function blinkAt(t, seed) { const p = (t + seed * 1.37) % 3.4; return p < .12; }
 /* p: {kind:'groom'|'bride', x, y, s, t, wear, trim, lower, blouse, bridal, veil, garland, seated, hands:[[lx,ly],[rx,ry]], tilt, mouth, look, seed, flip, bob, twirl, leaves, sleeveless} */
 function person(p) {
   const g = p.kind === 'groom';
+  ell(p.x, p.y - 4 * p.s, (p.seated ? 175 : 120) * p.s, 20 * p.s, 'rgba(70,35,20,.18)');
   X.save(); X.translate(p.x, p.y - (p.bob || 0)); X.scale(p.s, p.s); if (p.tilt) X.rotate(p.tilt);
   const hipY = p.seated ? -120 : -270, shY = hipY - 200, hy = shY - 92, hr = 74;
   const wear = p.wear, trim = p.trim || '#d4a017';
@@ -459,9 +470,9 @@ const ART = {
     for (const bx2 of [360, 720]) bell(bx2, 40, 1.3, lt, bx2);
     petals(lt, 22, 77);
     // titles
-    titleIn(S.titleBn, 540, 470, { font: 'Galada', size: 220, color: '#c8102e', stroke: '#fff8ee', sw: 16, glow: 'rgba(224,176,73,.9)', blur: 24, max: 860 }, lt, .4);
-    textIn(S.titleEn, 540, 650, { font: "'Playfair Display'", style: 'italic', weight: 600, size: 62, color: '#7a0c1c', stroke: 'rgba(255,250,241,.95)', sw: 10, max: 800 }, lt, 1.4);
-    textIn(`${S.groom}  &  ${S.bride}`, 540, 760, { font: "'Playfair Display'", style: 'italic', weight: 700, size: 88, color: '#8a0f1d', stroke: 'rgba(255,250,241,.95)', sw: 12, max: 860 }, lt, 4.4);
+    titleIn(S.titleBn, 540, 470, { font: 'Galada', size: 220, color: '#c8102e', stroke: '#fff8ee', sw: 16, glow: 'rgba(224,176,73,.9)', blur: 24, max: 660 }, lt, .4);
+    textIn(S.titleEn, 540, 650, { font: "'Playfair Display'", style: 'italic', weight: 600, size: 62, color: '#7a0c1c', stroke: 'rgba(255,250,241,.95)', sw: 10, max: 600 }, lt, 1.4);
+    textIn(`${S.groom}  &  ${S.bride}`, 540, 760, { font: "'Playfair Display'", style: 'italic', weight: 700, size: 84, color: '#8a0f1d', stroke: 'rgba(255,250,241,.95)', sw: 12, max: 640 }, lt, 4.4);
   },
 
   scroll(lt, d, S, sc) {
@@ -517,7 +528,7 @@ const ART = {
     skyIn('#9fcdf5', '#fde7c6');
     clouds(lt, 41, 4, 260, 620);
     // decorated wall and cloth backdrop
-    rect(150, 860, 780, 700, lg(0, 860, 0, 1560, ['#f7e0b4', '#efc48a']));
+    rect(100, 860, 880, 700, lg(0, 860, 0, 1560, ['#f7e0b4', '#efc48a']));
     rect(250, 900, 580, 520, '#c8102e');
     rect(270, 920, 540, 480, '#fbf4e4');
     X.save(); X.translate(540, 1150); X.rotate(lt * .08);
@@ -548,7 +559,7 @@ const ART = {
     skyIn('#bcd6fb', '#f6d6ea');
     clouds(lt, 51, 4, 260, 620, .7);
     // stage backdrop with lights
-    rect(150, 860, 780, 760, lg(0, 860, 0, 1620, ['#4a2a6a', '#8a3a7a']));
+    rect(100, 860, 880, 760, lg(0, 860, 0, 1620, ['#4a2a6a', '#8a3a7a']));
     for (let k = 0; k < 4; k++) {
       const y = 900 + k * 60;
       for (let j = 0; j <= 22; j++) { const x = 170 + j * 34, yy = y + Math.sin(j / 22 * PI) * 50; const on = Math.sin(lt * 4 + j + k * 2) > 0; circ(x, yy, on ? 9 : 6, on ? '#ffe28a' : '#c8a0d0'); if (on) circ(x, yy, 22, 'rgba(255,226,138,.2)'); }
@@ -585,13 +596,14 @@ const ART = {
     swag(180, 900, 870, 60, lt, 14);
     palm(200, 1600, 1.1, lt, 0); palm(880, 1600, 1.1, lt, 1);
     rect(0, 1540, W, H, lg(0, 1540, 0, H, ['#f8e3a8', '#e8c070']));
-    // couple: groom dabs haldi on her cheek
-    const dab = lt > 1.4 ? (Math.sin((lt - 1.4) * 3.4) + 1) / 2 : 0, laugh = lt > 1.8;
-    const reach = lt > 1.4 ? [lerp(148, 172, dab), lerp(-518, -532, dab)] : [84, -230];
-    person(couplePos({ kind: 'groom', x: 410, y: 1730, t: lt, wear: '#fbf6e6', trim: '#f2b705', hands: [[-84, -230], reach], seed: 6, look: .5, mouth: 'open', tilt: .03 }));
-    person(couplePos({ kind: 'bride', x: 690, y: 1730, t: lt, wear: '#f4c430', trim: '#2e8b57', blouse: '#e8a317', hands: laugh ? [[-40, -520], [60, -330]] : [[-84, -230], [84, -230]], seed: 9, look: -.4, mouth: laugh ? 'open' : '', eyesClosed: laugh && Math.sin(lt * 5) > .6, tilt: laugh ? Math.sin(lt * 6) * .03 : 0 }));
-    // haldi smudge on her cheek once applied
-    if (lt > 2) alpha(ease(lt - 2), () => ell(690 - 46 * 1.3, 1730 - 528 * 1.3, 18, 12, '#f2b705'));
+    // the bride alone, laughing as she dabs haldi on her own cheek
+    const dab = lt > 1.2 ? (Math.sin((lt - 1.2) * 3.4) + 1) / 2 : 0, laugh = lt > 1.6;
+    const bs = 1.36, bx = 540, by = 1740;
+    const cheekR = lt > 1.2 ? [lerp(78, 64, dab), lerp(-510, -528, dab)] : [84, -230];
+    person(couplePos({ kind: 'bride', x: bx, y: by, s: bs, t: lt, wear: '#f4c430', trim: '#2e8b57', blouse: '#e8a317', hands: [[-118, -300], cheekR], seed: 9, mouth: laugh ? 'open' : '', eyesClosed: laugh && Math.sin(lt * 5) > .6, tilt: laugh ? Math.sin(lt * 6) * .025 : 0, bob: laugh ? Math.abs(Math.sin(lt * 6)) * 4 : 0 }));
+    // small brass bowl of haldi in her left hand
+    ell(bx - 118 * bs, by - 286 * bs, 46, 20, lg(bx - 170, 0, bx - 110, 0, ['#9c6a14', '#f3d27a', '#9c6a14'])); ell(bx - 118 * bs, by - 294 * bs, 38, 10, '#f2b705');
+    if (lt > 1.8) alpha(ease(lt - 1.8), () => { ell(bx + 46 * bs, by - 528 * bs, 18, 12, '#f2b705'); ell(bx - 46 * bs, by - 528 * bs, 15, 10, 'rgba(242,183,5,.85)'); });
     // brass urli with haldi
     ell(540, 1840, 190, 54, lg(350, 0, 730, 0, ['#9c6a14', '#f3d27a', '#9c6a14'])); ell(540, 1826, 160, 36, '#f2b705');
     for (let k = 0; k < 10; k++) marigold(420 + k * 26, 1822 + Math.sin(k) * 8, 9);
@@ -685,49 +697,55 @@ function heart(x, y, s) { X.save(); X.translate(x, y); X.scale(s / 20, s / 20); 
 
 // ---------- text blocks ----------
 const INK = '#1c1416', INK2 = '#3b2b2e';
-const DATE_O = { font: 'Poppins', weight: 700, size: 60, color: INK, max: 640 };
-const TIME_O = { font: 'Poppins', weight: 500, size: 46, color: INK2, max: 640 };
-const LAB_O = { font: 'Poppins', weight: 600, size: 36, color: '#9a1024', max: 640 };
-const VEN_O = { font: 'Poppins', weight: 600, size: 44, color: INK };
-function titleO(c, size = 104) { return { font: "'Playfair Display'", style: 'italic', weight: 700, size, color: c || '#8a0f1d', max: 500 }; }
-// frosted ivory panel filling the top of the arch, so text never sits on busy sky
-function veil(lt, bottom = 790) {
+const DATE_O = { font: 'Poppins', weight: 700, size: 56, color: INK };
+const TIME_O = { font: 'Poppins', weight: 500, size: 42, color: INK2 };
+const LAB_O = { font: 'Poppins', weight: 600, size: 31, color: '#9a1024' };
+const VEN_O = { font: 'Poppins', weight: 600, size: 40, color: INK };
+function titleO(c, size = 96) { return { font: "'Playfair Display'", style: 'italic', weight: 700, size, color: c || '#8a0f1d' }; }
+function veil(lt, bottom = 760) {
   const a = ease(lt / .5); if (a <= 0) return;
   const p = new Path2D(); archPath(p); p.closePath();
   X.save(); X.clip(p); X.globalAlpha *= a;
-  rect(0, 0, W, bottom + 90, lg(0, 150, 0, bottom + 90, ['rgba(255,250,241,.9)', 'rgba(255,250,241,.88)', 'rgba(255,250,241,.82)', 'rgba(255,250,241,0)']));
+  rect(0, 0, W, bottom + 80, lg(0, 120, 0, bottom + 80, ['rgba(255,250,241,.92)', 'rgba(255,250,241,.9)', 'rgba(255,250,241,.84)', 'rgba(255,250,241,0)']));
   X.restore();
 }
 function divider(y, lt, d, c = '#b8862b') {
   const a = rev(lt, d); if (a <= 0) return;
-  alpha(a, () => { line(540 - 150 * a, y, 540 - 22, y, c, 3); line(540 + 22, y, 540 + 150 * a, y, c, 3); X.save(); X.translate(540, y); X.rotate(PI / 4); rect(-9, -9, 18, 18, c); X.restore(); });
+  alpha(a, () => { line(540 - 130 * a, y, 540 - 20, y, c, 3); line(540 + 20, y, 540 + 130 * a, y, c, 3); X.save(); X.translate(540, y); X.rotate(PI / 4); rect(-8, -8, 16, 16, c); X.restore(); circ(540 - 136 * a, y, 4, c); circ(540 + 136 * a, y, 4, c); });
+}
+function wrapFit(str, y, o, step, maxLines) {
+  const ls = wrap(str, o, fitW(y + step, o.size)).slice(0, maxLines);
+  return ls;
 }
 function eventText(sc, S, lt) {
   veil(lt);
-  titleIn(sc.title, 540, 300, titleO(sc.color), lt, .3);
-  divider(372, lt, .6);
-  textIn(sc.date, 540, 448, DATE_O, lt, .8);
-  textIn(sc.time, 540, 522, TIME_O, lt, 1.05);
-  textIn(S.venueLabel, 540, 604, LAB_O, lt, 1.3);
-  wrap(sc.venue || S.venue, VEN_O, 640).slice(0, 2).forEach((l, i) => textIn(l, 540, 662 + i * 56, { ...VEN_O, max: 660 }, lt, 1.55 + i * .15));
+  titleIn(sc.title, 540, 318, { ...titleO(sc.color), max: fitW(318, 96) }, lt, .3);
+  divider(394, lt, .6);
+  fitIn(sc.date, 462, DATE_O, lt, .8);
+  fitIn(sc.time, 528, TIME_O, lt, 1.05);
+  fitIn(S.venueLabel, 596, LAB_O, lt, 1.3);
+  wrapFit(sc.venue || S.venue, 646, VEN_O, 50, 2).forEach((l, i) => fitIn(l, 646 + i * 50, VEN_O, lt, 1.55 + i * .15));
 }
 function stayText(sc, S, lt) {
-  veil(lt);
-  titleIn(sc.title, 540, 292, titleO(sc.color), lt, .3);
-  divider(360, lt, .6);
-  textIn(sc.inLabel, 540, 418, LAB_O, lt, .8);
-  textIn(`${sc.inDate}  ·  ${sc.inTime}`, 540, 470, { ...DATE_O, size: 46, max: 680 }, lt, .95);
-  textIn(sc.outLabel, 540, 548, LAB_O, lt, 1.2);
-  textIn(`${sc.outDate}  ·  ${sc.outTime}`, 540, 600, { ...DATE_O, size: 46, max: 680 }, lt, 1.35);
-  wrap(sc.venue || S.venue, VEN_O, 640).slice(0, 2).forEach((l, i) => textIn(l, 540, 690 + i * 54, { ...VEN_O, size: 40, max: 660 }, lt, 1.6 + i * .15));
+  veil(lt, 800);
+  titleIn(sc.title, 540, 312, { ...titleO(sc.color, 90), max: fitW(312, 90) }, lt, .3);
+  divider(382, lt, .6);
+  fitIn(sc.inLabel, 434, LAB_O, lt, .8);
+  fitIn(`${sc.inDate}  ·  ${sc.inTime}`, 478, { ...DATE_O, size: 42 }, lt, .95);
+  fitIn(sc.outLabel, 536, LAB_O, lt, 1.2);
+  fitIn(`${sc.outDate}  ·  ${sc.outTime}`, 580, { ...DATE_O, size: 42 }, lt, 1.35);
+  fitIn(sc.venue || S.venue, 640, { ...VEN_O, size: 36 }, lt, 1.6);
+  if (S.rsvp) { fitIn(S.rsvpLabel, 698, LAB_O, lt, 1.85); fitIn(S.rsvp, 744, { ...DATE_O, size: 40, color: '#5e0a16' }, lt, 2); }
 }
 function regardsText(sc, S, lt) {
-  veil(lt, 870);
-  titleIn(sc.title, 540, 292, titleO(sc.color), lt, .3);
-  divider(362, lt, .8);
-  const o = { font: 'Poppins', weight: 500, size: 38, color: INK2 };
-  wrap(sc.text, o, 640).slice(0, 5).forEach((l, i) => textIn(l, 540, 432 + i * 58, { ...o, max: 680 }, lt, 1.1 + i * .15));
-  textIn(sc.sign, 540, 800, { font: "'Playfair Display'", style: 'italic', weight: 700, size: 58, color: '#8a0f1d', max: 700 }, lt, 2.4);
+  veil(lt, 820);
+  titleIn(sc.title, 540, 312, { ...titleO(sc.color, 90), max: fitW(312, 90) }, lt, .3);
+  divider(382, lt, .8);
+  const o = { font: 'Poppins', weight: 500, size: 34, color: INK2 };
+  let y = 440;
+  wrap(sc.text, o, fitW(470, 34)).slice(0, 5).forEach((l, i) => { fitIn(l, y, o, lt, 1.1 + i * .15); y += 48; });
+  fitIn(sc.sign, y + 26, { font: "'Playfair Display'", style: 'italic', weight: 700, size: 52, color: '#8a0f1d' }, lt, 2.2);
+  if (S.rsvp) fitIn(`RSVP  ·  ${S.rsvp}`, y + 96, { font: 'Poppins', weight: 600, size: 30, color: '#5e0a16' }, lt, 2.5);
 }
 
 function drawScene(sc, lt, S) {
@@ -764,8 +782,10 @@ function renderFrame(ctx, t, S, scale) {
     const o = off(ctx.canvas.width, ctx.canvas.height), oc = o.getContext('2d');
     X = oc; oc.setTransform(scale, 0, 0, scale, 0, 0); oc.clearRect(0, 0, W, H);
     drawScene(cur.sc, lt, S);
-    X = ctx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = eio(lt / XF); ctx.drawImage(o, 0, 0); ctx.globalAlpha = 1; ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    X = ctx; const k = eio(lt / XF), z = lerp(1.035, 1, k), cw = ctx.canvas.width, ch = ctx.canvas.height;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = k; ctx.drawImage(o, cw * (1 - z) / 2, ch * (1 - z) / 2, cw * z, ch * z); ctx.globalAlpha = 1; ctx.setTransform(scale, 0, 0, scale, 0, 0);
   } else drawScene(cur.sc, lt, S);
+  rect(0, 0, W, H, rg(540, 900, 620, 1250, ['rgba(40,10,10,0)', 'rgba(40,10,10,.2)']));
   // fade in from black at the very start, fade out at the very end
   const fin = 1 - clamp(t / .5), fout = clamp((t - (tl.total - .8)) / .8);
   if (fin > 0 || fout > 0) rect(0, 0, W, H, `rgba(0,0,0,${Math.max(fin, fout)})`);
