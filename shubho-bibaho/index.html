@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shubho Bibaho video invitation</title>
+<meta name="claude:search" content="An animated Bengali wedding video invitation maker in portrait 1080p. Cartoon bride and groom move through illustrated scenes: a title, an unrolling scroll, each ceremony with its date, time and venue, a stay page and a closing. Edit any text, reorder scenes, step frame by frame and export an MP4.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Galada&family=Great+Vibes&family=Poppins:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#150b0c);--ink:light-dark(#22161a,#f5ece6);--mut:light-dark(#6d5a5e,#b9a7a9);--line:light-dark(#ecdfe0,#3a2628);--card:light-dark(#fbf7f7,#201213);--red:#b30d23;--gold:#c9962b;--field:light-dark(#fff,#170d0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff8ee;padding:18px 20px 16px}
+header h1{margin:0;font:400 40px/1.05 'Great Vibes',cursive}
+header p{margin:4px 0 0;font-size:14px;opacity:.9}
+main{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:24px;max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:sticky;top:12px;align-self:start}
+@media(max-width:860px){.stage{position:static}}
+.screen{background:#000;border-radius:14px;overflow:hidden;aspect-ratio:9/16;max-height:72vh;margin:0 auto;box-shadow:0 10px 40px rgba(80,10,20,.25)}
+canvas#cv{width:100%;height:100%;display:block}
+.transport{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:12px}
+button{font:600 14px Poppins,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--gold)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:var(--red);color:#fff;border-color:var(--red)}
+button:disabled{opacity:.5;cursor:default}
+.clock{font:600 14px/1.2 Poppins;text-align:center;color:var(--mut);margin-top:8px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--red);margin-top:8px;min-height:32px}
+.chips{display:flex;gap:2px;margin-top:6px;height:34px}
+.chips button{flex:1 1 0;min-height:34px;padding:0 4px;font-size:11px;border-radius:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.chips button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.export{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.export h2,.ed h2{font:600 17px Poppins;margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.row>*{flex:1 1 140px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
+input,select,textarea{display:block;width:100%;font:16px Poppins,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-top:4px;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+input[type=color]{padding:4px;height:44px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;display:inline-block;vertical-align:middle;margin:0 6px 0 0;accent-color:var(--red)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.msg{font-size:14px;margin-top:8px;color:var(--mut)}
+.msg a{color:var(--red);font-weight:600}
+.out video{width:100%;max-width:240px;border-radius:10px;margin-top:10px;display:block}
+.ed section{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;background:var(--card)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.scene{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--bg)}
+.scene summary{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer;list-style:none;min-height:52px}
+.scene summary::-webkit-details-marker{display:none}
+.scene summary b{flex:1;font-weight:600}
+.scene summary small{color:var(--mut);font-size:13px}
+.scene .body{padding:4px 12px 10px}
+.scene .tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.scene .tools button{min-height:40px;font-size:13px}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-size:13px;flex:none}
+.off .num{background:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Shubho Bibaho · Sumit &amp; Pallavi</h1>
+  <p>An animated video invitation, drawn frame by frame at 1080 × 1920. Edit anything on the right; the preview updates at once.</p>
+</header>
+<main>
+  <div class="stage">
+    <div class="screen"><canvas id="cv" width="540" height="960" aria-label="Invitation video preview"></canvas></div>
+    <input type="range" id="scrub" min="0" max="1919" value="0" aria-label="Frame">
+    <div class="chips" id="chips"></div>
+    <div class="clock" id="clock">Frame 0 / 0</div>
+    <div class="transport">
+      <button id="bPrevS" title="Previous scene">|‹</button>
+      <button id="bPrevF" title="Previous frame (Left arrow)">‹ Frame</button>
+      <button id="bPlay" class="pri" title="Play or pause (Space)">Play</button>
+      <button id="bNextF" title="Next frame (Right arrow)">Frame ›</button>
+      <button id="bNextS" title="Next scene">›|</button>
+    </div>
+    <div class="export">
+      <h2>Export</h2>
+      <div class="row">
+        <label>Size
+          <select id="res">
+            <option value="1080">1080 × 1920 (1080p)</option>
+            <option value="1440">1440 × 2560 (2K)</option>
+            <option value="720">720 × 1280 (smaller file)</option>
+          </select>
+        </label>
+        <label>Music (optional)
+          <input type="file" id="music" accept="audio/*,video/mp4">
+        </label>
+      </div>
+      <div class="row">
+        <button id="bExport" class="pri">Export MP4</button>
+        <button id="bFrame">Save this frame (PNG)</button>
+      </div>
+      <div class="bar"><i id="prog"></i></div>
+      <div class="msg" id="msg">Every frame is rendered one at a time, so export takes about a minute.</div>
+      <div class="out" id="out"></div>
+    </div>
+  </div>
+
+  <div class="ed">
+    <div class="top">
+      <button id="bUndo">Undo</button>
+      <button id="bRedo">Redo</button>
+      <button id="bAdd">Add an event</button>
+      <button id="bReset">Reset to Sumit &amp; Pallavi defaults</button>
+    </div>
+    <section>
+      <h2>Couple and venue</h2>
+      <div class="grid2" id="global"></div>
+    </section>
+    <section>
+      <h2>Scenes, in order</h2>
+      <div id="scenes"></div>
+      <p class="note">Open a scene to edit its text, illustration and length. Hidden scenes are skipped in the video.</p>
+    </section>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
