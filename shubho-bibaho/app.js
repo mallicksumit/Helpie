@@ -1,9 +1,9 @@
 {
 'use strict';
 const $ = id => document.getElementById(id);
-const FPS = 30, KEY = 'sb-invite-v1';
+const FPS = 30, KEY = 'sb-invite-v2';
 const DEF = {
-  groom: 'Sumit', bride: 'Pallavi', groomFull: 'Sumit', brideFull: 'Pallavi', groomOf: '', brideOf: '',
+  groom: 'Sumit', bride: 'Pallabi', groomFull: 'Sumit', brideFull: 'Pallabi', groomOf: '', brideOf: '',
   venue: 'Green Valley Resort, Kolkata', venueShort: 'Green Valley', venueLabel: 'Venue :-',
   titleBn: 'শুভ বিবাহ', titleEn: 'Shubho Bibaho',
   shloka: 'वक्रतुण्ड महाकाय सूर्यकोटि समप्रभः।\nनिर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥',
@@ -16,7 +16,7 @@ const DEF = {
     { id: 's5', kind: 'event', art: 'haldi', title: 'Haldi', date: '22 February 2027', time: '12:00 PM onwards', venue: '', color: '#d98b00', dur: 8 },
     { id: 's6', kind: 'event', art: 'wedding', title: 'Shubho Bibaho', date: '22 February 2027', time: '7:00 PM onwards', venue: '', color: '#c8102e', dur: 8 },
     { id: 's7', kind: 'stay', art: 'stay', title: 'Your Stay', inLabel: 'Check-in', inDate: '21 February 2027', inTime: '10:00 AM', outLabel: 'Check-out', outDate: '23 February 2027', outTime: '10:00 AM', venue: '', color: '#1f7a6a', dur: 8 },
-    { id: 's8', kind: 'regards', art: 'regards', title: 'Warm Regards', text: 'We warmly invite you to join us in celebrating these beautiful moments and bless the newlyweds as they begin their journey together.', sign: 'Sumit & Pallavi', color: '#c8102e', dur: 8 }
+    { id: 's8', kind: 'regards', art: 'regards', title: 'Warm Regards', text: 'We warmly invite you to join us in celebrating these beautiful moments and bless the newlyweds as they begin their journey together.', sign: 'From the Mandal Family', color: '#c8102e', dur: 8 }
   ]
 };
 const ARTS = { aiburobhat: 'Aiburobhat feast', sangeet: 'Sangeet dance', haldi: 'Haldi', wedding: 'Wedding (shubho drishti)', stay: 'Resort welcome', regards: 'Lakeside dusk' };
